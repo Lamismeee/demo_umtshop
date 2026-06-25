@@ -105,6 +105,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             ),
                           ],
                         ),
+                        const SizedBox(height: 22),
+                        _RouteInfoPanel(productId: widget.productId),
                       ],
                     ),
                   ),
@@ -131,6 +133,52 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   void _addToCart(DemoStore store, Product product) {
     store.addToCart(product, _quantity);
     context.pop('added_to_cart');
+  }
+}
+
+class _RouteInfoPanel extends StatelessWidget {
+  const _RouteInfoPanel({required this.productId});
+
+  final String productId;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppTheme.primary.withOpacity(0.06),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppTheme.primary.withOpacity(0.18)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const AppTitle('Route đang mở', size: 16, color: AppTheme.primary),
+          const SizedBox(height: 8),
+          const Text(
+            '/shop/product/:id',
+            style: TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              const Icon(Icons.data_object_rounded, color: AppTheme.secondary, size: 18),
+              const SizedBox(width: 8),
+              Text(
+                "state.pathParameters['id'] = $productId",
+                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Khối này minh hoạ slide Path parameter: URL mang id sản phẩm, router lấy id rồi truyền vào ProductDetailScreen.',
+            style: TextStyle(color: AppTheme.muted, height: 1.35),
+          ),
+        ],
+      ),
+    );
   }
 }
 

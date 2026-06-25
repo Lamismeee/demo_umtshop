@@ -71,7 +71,7 @@ class MainShell extends StatelessWidget {
             ),
             const BottomNavigationBarItem(
               icon: Icon(Icons.restaurant_menu_rounded),
-              label: 'Căn tin',
+              label: 'A08 Lab',
             ),
             const BottomNavigationBarItem(
               icon: Icon(Icons.receipt_long_rounded),
