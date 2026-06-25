@@ -3,6 +3,7 @@
 Demo Flutter nay minh hoa noi dung `A08 Navigating & Routing` bang bo UI UMT Shop:
 
 - `Navigator 1.0`: mini lab trong man hinh `Tai khoan`
+- `Navigator 2.0`: demo rieng bang `RouterDelegate`, `RouteInformationParser`, `MaterialPage`
 - `go_router`: route guard, shell bottom navigation, path parameter
 - `Deep link`: mo phong `myapp://shop/product/p001` va `myapp://qr/order_shop_001`
 - `QR flow`: Shop -> Detail -> Cart -> Checkout -> QR
@@ -19,8 +20,12 @@ Demo Flutter nay minh hoa noi dung `A08 Navigating & Routing` bang bo UI UMT Sho
 
 Tab thu 3 tren bottom navigation la noi demo noi dung slide:
 
+- Khung bat buoc: Navigator 1.0, Navigator 2.0, go_router, Deep link
+- Nut chay that: `Run Navigator 1.0`, `Run Navigator 2.0`, `Run go_router pop`, `Run deep link QR`
 - Navigator stack: push/pop cac route dang the
+- Navigator 2.0 lab: mo route `/navigator2-lab` de xem RouterDelegate dieu khien Page stack
 - go_router commands: so sanh `context.go`, `context.push`, `context.pop`, `context.replace`
+- go_router pop lab: mo route `/go-router-pop-lab` bang `context.push`, dong bang `context.pop(result)`
 - Route map UMT: `/login`, `/shop`, `/cart`, `/orders`, `/qr/:orderId`
 - Parameter lab: tach `productId`, `orderId`, `date`
 - Redirect lab: chua login thi ve `/login`, sau login quay lai route cu

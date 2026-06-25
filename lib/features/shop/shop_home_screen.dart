@@ -181,12 +181,8 @@ class _ShopHomeScreenState extends State<ShopHomeScreen> {
     );
   }
 
-  Future<void> _openProduct(BuildContext context, Product product) async {
-    final result = await context.push<String>(AppRoutes.productDetail(product.id));
-    if (!mounted || result != 'added_to_cart') return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Đã thêm sản phẩm vào giỏ hàng')),
-    );
+  void _openProduct(BuildContext context, Product product) {
+    context.push<void>(AppRoutes.productDetail(product.id));
   }
 
   void _showFilterSheet(BuildContext context, DemoStore store) {

@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/login_screen.dart';
 import '../../features/canteen/canteen_screen.dart';
+import '../../features/canteen/go_router_pop_lab_screen.dart';
+import '../../features/canteen/navigator2_lab_screen.dart';
 import '../../features/cart/cart_screen.dart';
 import '../../features/orders/orders_screen.dart';
 import '../../features/orders/qr_ticket_screen.dart';
@@ -63,6 +65,14 @@ GoRouter createRouter(DemoStore store) {
         ],
       ),
       GoRoute(
+        path: AppRoutes.navigator2Lab,
+        builder: (context, state) => const Navigator2LabScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.goRouterPopLab,
+        builder: (context, state) => const GoRouterPopLabScreen(),
+      ),
+      GoRoute(
         path: '/shop/product/:id',
         builder: (context, state) {
           final id = state.pathParameters['id']!;
@@ -86,7 +96,8 @@ GoRouter createRouter(DemoStore store) {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('Route không hợp lệ hoặc deep link chưa được hỗ trợ.'),
+                const Text(
+                    'Route không hợp lệ hoặc deep link chưa được hỗ trợ.'),
                 const SizedBox(height: 12),
                 Text(state.uri.toString()),
               ],

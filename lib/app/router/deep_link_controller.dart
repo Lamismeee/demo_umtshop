@@ -30,14 +30,34 @@ class DeepLinkController {
   }
 
   void openUri(Uri uri) {
+    final fullPath = routeForUri(uri);
+    if (fullPath == null) {
+      return;
+    }
+    router.go(fullPath);
+  }
+
+  @visibleForTesting
+  static String? routeForUri(Uri uri) {
+    if (uri.scheme == 'http' || uri.scheme == 'https') {
+      if (uri.fragment.startsWith('/')) {
+        return uri.fragment;
+      }
+
+      final path = uri.path.isEmpty ? '/' : uri.path;
+      if (path == '/') {
+        return null;
+      }
+      return uri.hasQuery ? '$path?${uri.query}' : path;
+    }
+
     final segments = <String>[];
     if (uri.host.isNotEmpty) {
       segments.add(uri.host);
     }
     segments.addAll(uri.pathSegments.where((segment) => segment.isNotEmpty));
     final path = segments.isEmpty ? '/' : '/${segments.join('/')}';
-    final fullPath = uri.hasQuery ? '$path?${uri.query}' : path;
-    router.go(fullPath);
+    return uri.hasQuery ? '$path?${uri.query}' : path;
   }
 
   void simulate(String rawUri) {

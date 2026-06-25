@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/demo_scope.dart';
+import '../../app/router/app_routes.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/ui_widgets.dart';
 
@@ -34,10 +36,13 @@ class _CanteenScreenState extends State<CanteenScreen> {
           children: [
             const SectionHeader(
               title: 'Trực quan hóa theo slide A08',
-              subtitle: 'Tab này gom các demo nhỏ cho Navigator stack, go_router, ShellRoute, redirect, parameter và deep link.',
+              subtitle:
+                  'Tab này gom các demo nhỏ cho Navigator stack, go_router, ShellRoute, redirect, parameter và deep link.',
               icon: Icons.school_rounded,
             ),
             _SlideProgressCard(selectedIndex: _selectedRouteIndex),
+            const _MandatoryNavigationCoverageCard(),
+            const _Navigator2RouterLab(),
             _NavigatorStackLab(
               stack: _stack,
               onPushDetail: () => _pushRoute(
@@ -69,7 +74,8 @@ class _CanteenScreenState extends State<CanteenScreen> {
             ),
             _GoRouterCommandLab(
               selectedIndex: _selectedRouteIndex,
-              onSelected: (value) => setState(() => _selectedRouteIndex = value),
+              onSelected: (value) =>
+                  setState(() => _selectedRouteIndex = value),
             ),
             _RouteMapCard(),
             _ParameterLab(
@@ -177,6 +183,149 @@ class _SlideProgressCard extends StatelessWidget {
   }
 }
 
+class _MandatoryNavigationCoverageCard extends StatelessWidget {
+  const _MandatoryNavigationCoverageCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final items = [
+      (
+        'Navigator 1.0',
+        'Navigator.push + MaterialPageRoute + pop(result)',
+        'profile_screen.dart'
+      ),
+      (
+        'Navigator 2.0',
+        'RouterDelegate + RouteInformationParser + MaterialPage stack',
+        'navigator2_lab_screen.dart'
+      ),
+      (
+        'go_router',
+        'GoRouter + GoRoute + ShellRoute + redirect + parameters',
+        'app_router.dart'
+      ),
+      (
+        'Deep link',
+        'app_links + getInitialLink + uriLinkStream + router.go',
+        'deep_link_controller.dart'
+      ),
+    ];
+
+    return Column(
+      children: [
+        const SectionHeader(
+          title: '0. Khung bat buoc',
+          subtitle:
+              'Bon muc nay deu co code demo that trong project, khong chi la noi dung thuyet minh.',
+          icon: Icons.fact_check_rounded,
+        ),
+        AppCard(
+          child: Column(
+            children: [
+              for (var i = 0; i < items.length; i++) ...[
+                _CoverageRow(
+                  title: items[i].$1,
+                  detail: items[i].$2,
+                  file: items[i].$3,
+                ),
+                if (i != items.length - 1) const Divider(height: 18),
+              ],
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _TinyActionButton(
+                    label: 'Run Navigator 1.0',
+                    icon: Icons.open_in_new_rounded,
+                    onTap: () => _openNavigator1Demo(context),
+                  ),
+                  _TinyActionButton(
+                    label: 'Run Navigator 2.0',
+                    icon: Icons.account_tree_rounded,
+                    onTap: () => context.push(AppRoutes.navigator2Lab),
+                  ),
+                  _TinyActionButton(
+                    label: 'Run go_router pop',
+                    icon: Icons.route_rounded,
+                    onTap: () => _openGoRouterPopDemo(context),
+                  ),
+                  _TinyActionButton(
+                    label: 'Run deep link QR',
+                    icon: Icons.link_rounded,
+                    onTap: () => DemoScope.of(context)
+                        .deepLinkController
+                        .simulate('myapp://qr/order_shop_001'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _openNavigator1Demo(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => const _Navigator1ActionScreen()),
+    );
+    if (result == null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text('Navigator 1.0 result: $result')));
+  }
+
+  Future<void> _openGoRouterPopDemo(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await context.push<String>(AppRoutes.goRouterPopLab);
+    if (result == null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text('go_router pop result: $result')));
+  }
+}
+
+class _Navigator2RouterLab extends StatelessWidget {
+  const _Navigator2RouterLab();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        const SectionHeader(
+          title: 'Navigator 2.0 rieng',
+          subtitle:
+              'Mo man hinh demo rieng de thay RouterDelegate dieu khien Navigator(pages: ...) bang app state.',
+          icon: Icons.account_tree_rounded,
+        ),
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Phan nay tach rieng voi go_router de dam bao demo co Navigator 2.0 thuan: RouteInformationParser -> RouterDelegate -> MaterialPage.',
+              ),
+              const SizedBox(height: 12),
+              PrimaryPillButton(
+                text: 'Mo Navigator 2.0 Lab',
+                onPressed: () => context.push(AppRoutes.navigator2Lab),
+              ),
+              const SizedBox(height: 12),
+              const _CodeMiniBlock(
+                title: 'File demo',
+                code: 'lib/features/canteen/navigator2_lab_screen.dart',
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _NavigatorStackLab extends StatelessWidget {
   const _NavigatorStackLab({
     required this.stack,
@@ -200,7 +349,8 @@ class _NavigatorStackLab extends StatelessWidget {
       children: [
         const SectionHeader(
           title: '1. Navigator Stack',
-          subtitle: 'Nhấn push để đưa route mới lên đỉnh stack. Nhấn pop để đóng route trên cùng.',
+          subtitle:
+              'Nhấn push để đưa route mới lên đỉnh stack. Nhấn pop để đóng route trên cùng.',
           icon: Icons.layers_rounded,
         ),
         AppCard(
@@ -211,8 +361,12 @@ class _NavigatorStackLab extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  InfoBadge(text: 'Stack size: ${stack.length}', icon: Icons.stacked_bar_chart),
-                  InfoBadge(text: 'Top: ${stack.last.name}', icon: Icons.arrow_upward),
+                  InfoBadge(
+                      text: 'Stack size: ${stack.length}',
+                      icon: Icons.stacked_bar_chart),
+                  InfoBadge(
+                      text: 'Top: ${stack.last.name}',
+                      icon: Icons.arrow_upward),
                 ],
               ),
               const SizedBox(height: 14),
@@ -222,17 +376,27 @@ class _NavigatorStackLab extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  _TinyActionButton(label: 'push Detail', icon: Icons.add, onTap: onPushDetail),
-                  _TinyActionButton(label: 'push Cart', icon: Icons.add_shopping_cart, onTap: onPushCart),
-                  _TinyActionButton(label: 'push QR', icon: Icons.qr_code, onTap: onPushQr),
-                  _TinyActionButton(label: 'pop', icon: Icons.keyboard_return, onTap: onPop),
-                  _TinyActionButton(label: 'reset', icon: Icons.restart_alt, onTap: onReset),
+                  _TinyActionButton(
+                      label: 'push Detail',
+                      icon: Icons.add,
+                      onTap: onPushDetail),
+                  _TinyActionButton(
+                      label: 'push Cart',
+                      icon: Icons.add_shopping_cart,
+                      onTap: onPushCart),
+                  _TinyActionButton(
+                      label: 'push QR', icon: Icons.qr_code, onTap: onPushQr),
+                  _TinyActionButton(
+                      label: 'pop', icon: Icons.keyboard_return, onTap: onPop),
+                  _TinyActionButton(
+                      label: 'reset', icon: Icons.restart_alt, onTap: onReset),
                 ],
               ),
               const SizedBox(height: 12),
               const _CodeMiniBlock(
                 title: 'Code tương ứng',
-                code: 'Navigator.push(context, MaterialPageRoute(...));\nNavigator.pop(context, result);',
+                code:
+                    'Navigator.push(context, MaterialPageRoute(...));\nNavigator.pop(context, result);',
               ),
             ],
           ),
@@ -267,7 +431,10 @@ class _StackVisualizer extends StatelessWidget {
                 color: route.color,
                 borderRadius: BorderRadius.circular(18),
                 boxShadow: const [
-                  BoxShadow(color: Color(0x33000000), blurRadius: 10, offset: Offset(0, 4)),
+                  BoxShadow(
+                      color: Color(0x33000000),
+                      blurRadius: 10,
+                      offset: Offset(0, 4)),
                 ],
               ),
               child: Row(
@@ -280,9 +447,12 @@ class _StackVisualizer extends StatelessWidget {
                       children: [
                         Text(
                           route.name,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+                          style: const TextStyle(
+                              color: Colors.white, fontWeight: FontWeight.w800),
                         ),
-                        Text(route.path, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                        Text(route.path,
+                            style: const TextStyle(
+                                color: Colors.white70, fontSize: 12)),
                       ],
                     ),
                   ),
@@ -310,10 +480,26 @@ class _GoRouterCommandLab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final commands = [
-      _CommandData('context.go', 'Đổi vị trí hiện tại', 'Dùng cho tab chính hoặc redirect', '/cart', AppTheme.primary),
-      _CommandData('context.push', 'Đẩy route lên stack', 'Dùng cho detail và nhận result', '/shop/product/p001', AppTheme.accent),
-      _CommandData('context.pop', 'Đóng route hiện tại', 'Có thể trả dữ liệu về màn hình trước', 'added_to_cart', AppTheme.success),
-      _CommandData('context.replace', 'Thay route hiện tại', 'Phù hợp sau splash/onboarding/checkout', '/qr/order_shop_001', const Color(0xFF7357D5)),
+      _CommandData('context.go', 'Đổi vị trí hiện tại',
+          'Dùng cho tab chính hoặc redirect', '/cart', AppTheme.primary),
+      _CommandData(
+          'context.push',
+          'Đẩy route lên stack',
+          'Dùng cho detail và nhận result',
+          '/shop/product/p001',
+          AppTheme.accent),
+      _CommandData(
+          'context.pop',
+          'Đóng route hiện tại',
+          'Có thể trả dữ liệu về màn hình trước',
+          'added_to_cart',
+          AppTheme.success),
+      _CommandData(
+          'context.replace',
+          'Thay route hiện tại',
+          'Phù hợp sau splash/onboarding/checkout',
+          '/qr/order_shop_001',
+          const Color(0xFF7357D5)),
     ];
     final safeIndex = selectedIndex.clamp(0, commands.length - 1).toInt();
     final selected = commands[safeIndex];
@@ -322,7 +508,8 @@ class _GoRouterCommandLab extends StatelessWidget {
       children: [
         const SectionHeader(
           title: '2. go_router commands',
-          subtitle: 'So sánh trực quan context.go, context.push, context.pop và context.replace.',
+          subtitle:
+              'So sánh trực quan context.go, context.push, context.pop và context.replace.',
           icon: Icons.route_rounded,
         ),
         AppCard(
@@ -363,7 +550,8 @@ class _GoRouterCommandLab extends StatelessWidget {
                   children: [
                     AppTitle(selected.name, size: 20, color: selected.color),
                     const SizedBox(height: 8),
-                    Text(selected.summary, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    Text(selected.summary,
+                        style: const TextStyle(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
                     Text(selected.whenToUse),
                     const SizedBox(height: 12),
@@ -373,6 +561,12 @@ class _GoRouterCommandLab extends StatelessWidget {
                           ? "context.pop('${selected.example}');"
                           : "${selected.name}('${selected.example}');",
                     ),
+                    const SizedBox(height: 12),
+                    PrimaryPillButton(
+                      text: 'Chay lenh ${selected.name}',
+                      backgroundColor: selected.color,
+                      onPressed: () => _runCommand(context, selected),
+                    ),
                   ],
                 ),
               ),
@@ -381,6 +575,31 @@ class _GoRouterCommandLab extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  Future<void> _runCommand(BuildContext context, _CommandData command) async {
+    final messenger = ScaffoldMessenger.of(context);
+
+    switch (command.name) {
+      case 'context.go':
+        context.go(AppRoutes.cart);
+        return;
+      case 'context.push':
+        await context.push<void>(AppRoutes.productDetail('p001'));
+        return;
+      case 'context.pop':
+        final result = await context.push<String>(AppRoutes.goRouterPopLab);
+        if (result == null) return;
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text('context.pop returned: $result')),
+          );
+        return;
+      case 'context.replace':
+        context.replace(AppRoutes.qrTicket('order_shop_001'));
+        return;
+    }
   }
 }
 
@@ -394,6 +613,12 @@ class _RouteMapCard extends StatelessWidget {
       ('/cart', 'CartScreen', Icons.shopping_cart_rounded),
       ('/orders', 'OrdersScreen', Icons.receipt_long_rounded),
       ('/qr/:orderId', 'QrTicketScreen', Icons.qr_code_rounded),
+      (
+        AppRoutes.navigator2Lab,
+        'Navigator2LabScreen',
+        Icons.account_tree_rounded
+      ),
+      (AppRoutes.goRouterPopLab, 'GoRouterPopLabScreen', Icons.route_rounded),
       ('/profile', 'ProfileScreen', Icons.person_rounded),
     ];
 
@@ -401,20 +626,25 @@ class _RouteMapCard extends StatelessWidget {
       children: [
         const SectionHeader(
           title: '3. Route map UMT',
-          subtitle: 'Route map tập trung giúp tránh gõ sai đường dẫn và dễ thêm guard/deep link.',
+          subtitle:
+              'Route map tập trung giúp tránh gõ sai đường dẫn và dễ thêm guard/deep link.',
           icon: Icons.map_rounded,
         ),
         AppCard(
           child: Column(
             children: [
               for (var i = 0; i < routes.length; i++) ...[
-                _RouteRow(path: routes[i].$1, screen: routes[i].$2, icon: routes[i].$3),
+                _RouteRow(
+                    path: routes[i].$1,
+                    screen: routes[i].$2,
+                    icon: routes[i].$3),
                 if (i != routes.length - 1) const Divider(height: 16),
               ],
               const SizedBox(height: 12),
               const _CodeMiniBlock(
                 title: 'File liên quan',
-                code: 'lib/app/router/app_routes.dart\nlib/app/router/app_router.dart',
+                code:
+                    'lib/app/router/app_routes.dart\nlib/app/router/app_router.dart',
               ),
             ],
           ),
@@ -443,7 +673,8 @@ class _ParameterLab extends StatelessWidget {
       children: [
         const SectionHeader(
           title: '4. Path & query parameters',
-          subtitle: 'Path parameter định danh tài nguyên chính, query parameter phù hợp cho bộ lọc.',
+          subtitle:
+              'Path parameter định danh tài nguyên chính, query parameter phù hợp cho bộ lọc.',
           icon: Icons.data_object_rounded,
         ),
         AppCard(
@@ -482,17 +713,27 @@ class _ParameterLab extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('URL đang phân tích', style: TextStyle(fontWeight: FontWeight.w800)),
+                    const Text('URL đang phân tích',
+                        style: TextStyle(fontWeight: FontWeight.w800)),
                     const SizedBox(height: 6),
-                    Text(selectedPath, style: const TextStyle(fontFamily: 'monospace')),
+                    Text(selectedPath,
+                        style: const TextStyle(fontFamily: 'monospace')),
                     const SizedBox(height: 12),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        InfoBadge(text: 'productId: ${productId ?? '-'}', icon: Icons.inventory_2),
-                        InfoBadge(text: 'orderId: ${orderId ?? '-'}', icon: Icons.receipt_long, color: AppTheme.success),
-                        InfoBadge(text: 'date: ${queryDate ?? '-'}', icon: Icons.event, color: AppTheme.accent),
+                        InfoBadge(
+                            text: 'productId: ${productId ?? '-'}',
+                            icon: Icons.inventory_2),
+                        InfoBadge(
+                            text: 'orderId: ${orderId ?? '-'}',
+                            icon: Icons.receipt_long,
+                            color: AppTheme.success),
+                        InfoBadge(
+                            text: 'date: ${queryDate ?? '-'}',
+                            icon: Icons.event,
+                            color: AppTheme.accent),
                       ],
                     ),
                   ],
@@ -501,7 +742,8 @@ class _ParameterLab extends StatelessWidget {
               const SizedBox(height: 12),
               const _CodeMiniBlock(
                 title: 'Code lấy parameter',
-                code: "final id = state.pathParameters['id'];\nfinal date = state.uri.queryParameters['date'];",
+                code:
+                    "final id = state.pathParameters['id'];\nfinal date = state.uri.queryParameters['date'];",
               ),
             ],
           ),
@@ -512,7 +754,9 @@ class _ParameterLab extends StatelessWidget {
 
   String? _extractProductId(String path) {
     final segments = Uri.tryParse(path)?.pathSegments ?? [];
-    if (segments.length == 3 && segments[0] == 'shop' && segments[1] == 'product') {
+    if (segments.length == 3 &&
+        segments[0] == 'shop' &&
+        segments[1] == 'product') {
       return segments[2];
     }
     return null;
@@ -544,7 +788,8 @@ class _RedirectLab extends StatelessWidget {
       children: [
         const SectionHeader(
           title: '5. Redirect & auth guard',
-          subtitle: 'Minh họa cách go_router chặn route riêng tư và quay lại intended location sau login.',
+          subtitle:
+              'Minh họa cách go_router chặn route riêng tư và quay lại intended location sau login.',
           icon: Icons.security_rounded,
         ),
         AppCard(
@@ -555,7 +800,8 @@ class _RedirectLab extends StatelessWidget {
               const SizedBox(height: 8),
               const _CodeMiniBlock(
                 title: 'Logic redirect',
-                code: 'if (!loggedIn && !goingToLogin) return /login;\nif (loggedIn && goingToLogin) return pendingLocation;',
+                code:
+                    'if (!loggedIn && !goingToLogin) return /login;\nif (loggedIn && goingToLogin) return pendingLocation;',
               ),
             ],
           ),
@@ -574,7 +820,8 @@ class _DeepLinkLab extends StatelessWidget {
       children: [
         const SectionHeader(
           title: '6. Deep link simulator',
-          subtitle: 'Không cần adb, có thể bấm nút để giả lập link ngoài app mở thẳng vào màn hình cụ thể.',
+          subtitle:
+              'Không cần adb, có thể bấm nút để giả lập link ngoài app mở thẳng vào màn hình cụ thể.',
           icon: Icons.link_rounded,
         ),
         AppCard(
@@ -593,19 +840,22 @@ class _DeepLinkLab extends StatelessWidget {
                   _TinyActionButton(
                     label: 'myapp://shop/product/p001',
                     icon: Icons.open_in_new,
-                    onTap: () => controller.simulate('myapp://shop/product/p001'),
+                    onTap: () =>
+                        controller.simulate('myapp://shop/product/p001'),
                   ),
                   _TinyActionButton(
                     label: 'myapp://qr/order_shop_001',
                     icon: Icons.qr_code,
-                    onTap: () => controller.simulate('myapp://qr/order_shop_001'),
+                    onTap: () =>
+                        controller.simulate('myapp://qr/order_shop_001'),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
               const _CodeMiniBlock(
                 title: 'DeepLinkController',
-                code: r'final fullPath = uri.hasQuery ? "$path?${uri.query}" : path;'
+                code:
+                    r'final fullPath = uri.hasQuery ? "$path?${uri.query}" : path;'
                     '\nrouter.go(fullPath);',
               ),
             ],
@@ -627,11 +877,99 @@ class _CodeConnectionCard extends StatelessWidget {
         children: const [
           AppTitle('Code map nhanh', size: 18, color: AppTheme.primary),
           SizedBox(height: 10),
-          _MappingLine(slide: 'Slide 1-8', file: 'profile_screen.dart, canteen_screen.dart', note: 'Navigator stack, push/pop/result'),
-          _MappingLine(slide: 'Slide 13-16', file: 'app.dart, app_router.dart', note: 'MaterialApp.router và Router 2.0'),
-          _MappingLine(slide: 'Slide 17-19', file: 'app_router.dart, main_shell.dart', note: 'go_router, ShellRoute, redirect, parameter'),
-          _MappingLine(slide: 'Slide 20', file: 'deep_link_controller.dart', note: 'app_links và router.go(fullPath)'),
+          _MappingLine(
+              slide: 'Slide 1-12',
+              file: 'profile_screen.dart, canteen_screen.dart',
+              note: 'Navigator 1.0, stack, push/pop/result'),
+          _MappingLine(
+              slide: 'Slide 13-16',
+              file: 'app.dart, app_router.dart',
+              note: 'MaterialApp.router và Router 2.0'),
+          _MappingLine(
+              slide: 'Slide 13-16 code moi',
+              file: 'navigator2_lab_screen.dart',
+              note: 'RouterDelegate va RouteInformationParser chay rieng'),
+          _MappingLine(
+              slide: 'Slide 17-19',
+              file: 'app_router.dart, main_shell.dart',
+              note: 'go_router, ShellRoute, redirect, parameter'),
+          _MappingLine(
+              slide: 'Slide 20',
+              file: 'deep_link_controller.dart',
+              note: 'app_links và router.go(fullPath)'),
         ],
+      ),
+    );
+  }
+}
+
+class _CoverageRow extends StatelessWidget {
+  const _CoverageRow({
+    required this.title,
+    required this.detail,
+    required this.file,
+  });
+
+  final String title;
+  final String detail;
+  final String file;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(Icons.check_circle_rounded, color: AppTheme.success),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
+              const SizedBox(height: 3),
+              Text(detail,
+                  style: const TextStyle(color: AppTheme.muted, height: 1.25)),
+              const SizedBox(height: 3),
+              Text(file,
+                  style:
+                      const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Navigator1ActionScreen extends StatelessWidget {
+  const _Navigator1ActionScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const AppTitle('Navigator 1.0 Lab', size: 20)),
+      body: AppBackground(
+        child: Center(
+          child: AppCard(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const AppTitle('Navigator.push + MaterialPageRoute',
+                    size: 18, color: AppTheme.primary),
+                const SizedBox(height: 8),
+                const Text(
+                  'Man hinh nay duoc mo truc tiep bang Navigator.push. Bam nut de Navigator.pop(context, result).',
+                ),
+                const SizedBox(height: 14),
+                PrimaryPillButton(
+                  text: 'Navigator.pop(result)',
+                  onPressed: () => Navigator.pop(context, 'navigator_1_result'),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -655,13 +993,17 @@ class _RouteRow extends StatelessWidget {
         Icon(icon, color: AppTheme.primary),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(path, style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.w700)),
+          child: Text(path,
+              style: const TextStyle(
+                  fontFamily: 'monospace', fontWeight: FontWeight.w700)),
         ),
-        const Icon(Icons.arrow_forward_rounded, color: AppTheme.muted, size: 18),
+        const Icon(Icons.arrow_forward_rounded,
+            color: AppTheme.muted, size: 18),
         const SizedBox(width: 8),
         SizedBox(
           width: 128,
-          child: Text(screen, textAlign: TextAlign.right, style: const TextStyle(fontSize: 12)),
+          child: Text(screen,
+              textAlign: TextAlign.right, style: const TextStyle(fontSize: 12)),
         ),
       ],
     );
@@ -688,15 +1030,20 @@ class _FlowStep extends StatelessWidget {
           CircleAvatar(
             radius: 18,
             backgroundColor: AppTheme.primary,
-            child: Text(number, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+            child: Text(number,
+                style: const TextStyle(
+                    color: Colors.white, fontWeight: FontWeight.w800)),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
-                Text(detail, style: const TextStyle(color: AppTheme.muted, fontSize: 12)),
+                Text(title,
+                    style: const TextStyle(fontWeight: FontWeight.w800)),
+                Text(detail,
+                    style:
+                        const TextStyle(color: AppTheme.muted, fontSize: 12)),
               ],
             ),
           ),
@@ -726,8 +1073,11 @@ class _MappingLine extends StatelessWidget {
         children: [
           InfoBadge(text: slide, icon: Icons.slideshow_rounded),
           const SizedBox(height: 5),
-          Text(file, style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.w700)),
-          Text(note, style: const TextStyle(color: AppTheme.muted, fontSize: 12)),
+          Text(file,
+              style: const TextStyle(
+                  fontFamily: 'monospace', fontWeight: FontWeight.w700)),
+          Text(note,
+              style: const TextStyle(color: AppTheme.muted, fontSize: 12)),
         ],
       ),
     );
@@ -755,7 +1105,8 @@ class _CodeMiniBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+          Text(title,
+              style: const TextStyle(color: Colors.white70, fontSize: 12)),
           const SizedBox(height: 6),
           Text(
             code,

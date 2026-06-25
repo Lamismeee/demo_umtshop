@@ -30,7 +30,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 children: [
                   AppTitle('A08 Demo Notes', size: 18, color: AppTheme.primary),
                   SizedBox(height: 8),
-                  Text('Phần Shop dùng context.push để mở chi tiết sản phẩm và nhận result added_to_cart.'),
+                  Text('Phần Shop dùng context.push để mở chi tiết sản phẩm; khi thêm vào giỏ sẽ quay về home và báo thành công.'),
                   SizedBox(height: 4),
                   Text('Phần Cart/Orders dùng /qr/:orderId để minh hoạ path parameter và QR flow.'),
                   SizedBox(height: 4),

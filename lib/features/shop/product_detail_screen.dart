@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/demo_scope.dart';
+import '../../app/router/app_routes.dart';
 import '../../app/state/demo_store.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/money.dart';
@@ -131,8 +132,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   void _addToCart(DemoStore store, Product product) {
+    final messenger = ScaffoldMessenger.of(context);
     store.addToCart(product, _quantity);
-    context.pop('added_to_cart');
+    context.go(AppRoutes.shop);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(content: Text('Đã thêm sản phẩm vào giỏ hàng')),
+      );
   }
 }
 
