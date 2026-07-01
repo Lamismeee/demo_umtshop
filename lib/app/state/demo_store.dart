@@ -1,11 +1,16 @@
 import 'package:flutter/foundation.dart';
 
 import '../../data/demo_data.dart';
+import 'navigation_audit_store.dart';
 import '../../domain/models/cart_item.dart';
 import '../../domain/models/demo_order.dart';
 import '../../domain/models/product.dart';
 
 class DemoStore extends ChangeNotifier {
+  DemoStore({NavigationAuditStore? audit}) : _audit = audit;
+
+  final NavigationAuditStore? _audit;
+
   bool _isLoggedIn = false;
   String? _pendingLocation;
   String _search = '';
@@ -94,11 +99,21 @@ class DemoStore extends ChangeNotifier {
 
   void login() {
     _isLoggedIn = true;
+    _audit?.log(
+      kind: NavigationEventKind.auth,
+      summary: 'login',
+      detail: 'isLoggedIn = true',
+    );
     notifyListeners();
   }
 
   void logout() {
     _isLoggedIn = false;
+    _audit?.log(
+      kind: NavigationEventKind.auth,
+      summary: 'logout',
+      detail: 'isLoggedIn = false',
+    );
     notifyListeners();
   }
 

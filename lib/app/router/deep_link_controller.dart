@@ -4,10 +4,13 @@ import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
+import '../state/navigation_audit_store.dart';
+
 class DeepLinkController {
-  DeepLinkController(this.router);
+  DeepLinkController(this.router, this.audit);
 
   final GoRouter router;
+  final NavigationAuditStore audit;
   final AppLinks _appLinks = AppLinks();
   StreamSubscription<Uri>? _subscription;
 
@@ -37,6 +40,13 @@ class DeepLinkController {
     segments.addAll(uri.pathSegments.where((segment) => segment.isNotEmpty));
     final path = segments.isEmpty ? '/' : '/${segments.join('/')}';
     final fullPath = uri.hasQuery ? '$path?${uri.query}' : path;
+    audit.log(
+      kind: NavigationEventKind.deepLink,
+      summary: 'deep link',
+      from: uri.toString(),
+      to: fullPath,
+      detail: 'router.go(fullPath)',
+    );
     router.go(fullPath);
   }
 

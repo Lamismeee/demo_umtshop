@@ -11,23 +11,42 @@ import '../../features/shop/product_detail_screen.dart';
 import '../../features/shop/shop_home_screen.dart';
 import '../../shared/widgets/main_shell.dart';
 import '../state/demo_store.dart';
+import '../state/navigation_audit_store.dart';
 import 'app_routes.dart';
+import 'navigation_audit_observer.dart';
 
-GoRouter createRouter(DemoStore store) {
+GoRouter createRouter(DemoStore store, NavigationAuditStore audit) {
   return GoRouter(
     initialLocation: AppRoutes.shop,
     refreshListenable: store,
+    observers: [NavigationAuditObserver(audit)],
     redirect: (context, state) {
       final loggedIn = store.isLoggedIn;
       final goingToLogin = state.matchedLocation == AppRoutes.login;
+      final currentLocation = state.uri.toString();
 
       if (!loggedIn && !goingToLogin) {
-        store.rememberPendingLocation(state.uri.toString());
+        store.rememberPendingLocation(currentLocation);
+        audit.log(
+          kind: NavigationEventKind.redirect,
+          summary: 'redirect',
+          from: currentLocation,
+          to: AppRoutes.login,
+          detail: 'auth guard',
+        );
         return AppRoutes.login;
       }
 
       if (loggedIn && goingToLogin) {
-        return store.consumePendingLocation();
+        final target = store.consumePendingLocation();
+        audit.log(
+          kind: NavigationEventKind.redirect,
+          summary: 'redirect',
+          from: AppRoutes.login,
+          to: target,
+          detail: 'after login',
+        );
+        return target;
       }
 
       return null;

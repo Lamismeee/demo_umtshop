@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/demo_scope.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/ui_widgets.dart';
+import 'navigation_audit_lab.dart';
 
 class CanteenScreen extends StatefulWidget {
   const CanteenScreen({super.key});
@@ -78,6 +79,7 @@ class _CanteenScreenState extends State<CanteenScreen> {
             ),
             const _RedirectLab(),
             _DeepLinkLab(),
+            const NavigationAuditLab(),
             const _CodeConnectionCard(),
           ],
         ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/demo_scope.dart';
+import '../../app/state/navigation_audit_store.dart';
 import '../../app/state/demo_store.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/money.dart';
@@ -132,6 +133,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   void _addToCart(DemoStore store, Product product) {
     store.addToCart(product, _quantity);
+    DemoScope.of(context).audit.log(
+      kind: NavigationEventKind.popResult,
+      summary: 'pop',
+      from: GoRouterState.of(context).uri.toString(),
+      detail: 'result = added_to_cart',
+    );
     context.pop('added_to_cart');
   }
 }
